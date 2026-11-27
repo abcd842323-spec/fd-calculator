@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="Free FD Calculator — enter deposit amount, interest rate and tenure to get maturity value, total interest earned, year-by-year growth and effective yield. Quarterly compounding, senior citizen rate option." />
+<link rel="icon" href="data:," />
+<title>FD Calculator — Maturity Value &amp; Interest Earned | By Mahesh Kumar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f4f6f1;
+    --surface:#ffffff;
+    --surface-2:#eef2e8;
+    --ink:#17251c;
+    --ink-2:#4a5a4f;
+    --line:#d8dfd2;
+    --accent:#1d6b45;
+    --accent-strong:#145232;
+    --accent-soft:#e2efe4;
+    --gold:#b07d1e;
+    --gold-soft:#f7ecd2;
+    --danger:#b3372c;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(23,37,28,.06),0 8px 24px rgba(23,37,28,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10160f;
+      --surface:#1a211a;
+      --surface-2:#232b22;
+      --ink:#eef3ea;
+      --ink-2:#a9b8a6;
+      --line:#33402f;
+      --accent:#4cc084;
+      --accent-strong:#7ad6a5;
+      --accent-soft:#1e3325;
+      --gold:#e0b558;
+      --gold-soft:#33290f;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px;line-height:1.55;
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 56px}
+  h1,h2,h3{font-family:"Spectral",Georgia,serif;line-height:1.15;margin:0}
+  h1{font-size:clamp(1.9rem,4.5vw,2.7rem);font-weight:700;letter-spacing:-.01em}
+  h2{font-size:1.45rem;font-weight:600;margin-bottom:10px}
+  h3{font-size:1.08rem;font-weight:600}
+  p{margin:0 0 12px}
+  .lede{color:var(--ink-2);font-size:1.05rem;max-width:62ch;margin-top:10px}
+  .demand-note{
+    display:inline-flex;align-items:center;gap:8px;margin-top:14px;
+    background:var(--gold-soft);color:var(--ink);
+    border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.86rem;font-weight:600;
+  }
+  .demand-note .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
+
+  .layout{display:grid;grid-template-columns:1fr;gap:20px;margin-top:26px}
+  @media (min-width:900px){.layout{grid-template-columns:400px 1fr;align-items:start}}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .card + .card{margin-top:20px}
+  @media (min-width:900px){.card + .card{margin-top:0}.col-results{display:grid;gap:20px}}
+
+  .field{margin-bottom:20px}
+  .field:last-child{margin-bottom:0}
+  .field-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+  label.flabel{font-weight:700;font-size:.95rem}
+  .hint{font-size:.82rem;color:var(--ink-2)}
+  .money-input{display:flex;align-items:stretch;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+  .money-input:focus-within{border-color:var(--accent);outline:2px solid var(--accent-soft);outline-offset:1px}
+  .money-input .sym{display:flex;align-items:center;padding:0 12px;background:var(--surface-2);font-weight:700;color:var(--ink-2)}
+  .money-input input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;padding:10px 12px;min-width:0}
+  .money-input input:focus{outline:none}
+  input[type=range]{width:100%;accent-color:var(--accent);margin-top:8px;padding:0;min-height:2rem}
+  .range-ends{display:flex;justify-content:space-between;font-size:.78rem;color:var(--ink-2);margin-top:2px}
+  .num-row{display:flex;gap:10px}
+  .num-row .mini{flex:1}
+  .mini label{display:block;font-size:.8rem;font-weight:600;color:var(--ink-2);margin-bottom:4px}
+  .mini input,.mini select{
+    width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);
+    color:var(--ink);font:inherit;font-weight:600;padding:8px 10px;
+  }
+  .mini input:focus,.mini select:focus{border-color:var(--accent);outline:2px solid var(--accent-soft);outline-offset:1px}
+  .seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{
+    flex:1;border:0;background:var(--surface);color:var(--ink-2);font:inherit;font-weight:600;
+    padding:9px 4px;cursor:pointer;font-size:.9rem;
+  }
+  .seg button + button{border-left:1px solid var(--line)}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.seg button[aria-pressed="true"]{color:#0d150e}}
+  .switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;background:var(--surface-2);border-radius:10px}
+  .switch-row .t{font-weight:700;font-size:.95rem}
+  .switch-row .d{font-size:.82rem;color:var(--ink-2)}
+  .switch{flex:none;display:flex;align-items:center}
+  .switch input{
+    -webkit-appearance:none;appearance:none;flex:none;cursor:pointer;margin:0;
+    width:52px;height:30px;border-radius:999px;background:var(--line);
+    position:relative;transition:background .15s;border:0;padding:0;min-height:30px;
+  }
+  .switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .switch input:checked{background:var(--accent)}
+  .switch input:checked::after{transform:translateX(22px)}
+  .switch input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .result-hero{text-align:left}
+  .rlabel{font-size:.85rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+  .maturity{font-family:"Spectral",Georgia,serif;font-size:clamp(2.2rem,6vw,3.1rem);font-weight:700;color:var(--accent-strong);line-height:1.1;margin:4px 0 2px}
+  .maturity-sub{color:var(--ink-2);font-size:.95rem}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  @media (min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:var(--surface-2);border-radius:10px;padding:12px 14px}
+  .stat .k{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2)}
+  .stat .v{font-size:1.12rem;font-weight:800;margin-top:2px}
+  .stat .v.green{color:var(--accent-strong)}
+
+  .split{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:20px}
+  .donut{
+    width:132px;height:132px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .donut-hole{width:84px;height:84px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .donut-hole .a{font-size:.68rem;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.03em}
+  .donut-hole .b{font-weight:800;font-size:.95rem}
+  .legend{flex:1;min-width:180px}
+  .legend .row{display:flex;align-items:center;gap:9px;padding:5px 0;font-size:.95rem}
+  .legend .sw{width:13px;height:13px;border-radius:4px;flex:none}
+  .legend .amt{margin-left:auto;font-weight:700}
+  .sw-p{background:var(--accent)}
+  .sw-i{background:var(--gold)}
+
+  table{width:100%;border-collapse:collapse;font-size:.94rem}
+  th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  thead th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);border-bottom:2px solid var(--line)}
+  tbody tr:last-child td{border-bottom:0}
+  td.gain{color:var(--accent-strong);font-weight:600}
+  .table-note{font-size:.84rem;color:var(--ink-2);margin-top:10px}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:8px}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+  .bar{width:100%;max-width:44px;background:var(--accent);border-radius:5px 5px 0 0;min-height:3px}
+  .bar-col .yr{font-size:.72rem;color:var(--ink-2);white-space:nowrap}
+
+  .content{max-width:760px;margin-top:36px}
+  .content p,.content li{color:var(--ink)}
+  .formula{
+    background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+    padding:14px 18px;font-family:"Spectral",Georgia,serif;font-size:1.15rem;text-align:center;margin:14px 0;
+  }
+  ul.tight{margin:0 0 14px;padding-left:20px}
+  ul.tight li{margin-bottom:6px}
+  details{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:10px}
+  summary{cursor:pointer;font-weight:700;padding:12px 16px;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";float:right;color:var(--accent);font-weight:800}
+  details[open ] summary::after{content:"–"}
+  details .body{padding:0 16px 14px;color:var(--ink-2)}
+  .disclaimer{
+    margin-top:30px;border:1px solid var(--line);border-left:4px solid var(--gold);
+    background:var(--surface);border-radius:10px;padding:14px 18px;font-size:.9rem;color:var(--ink-2);
+  }
+  .src{font-size:.82rem;color:var(--ink-2);margin-top:14px}
+  a{color:var(--accent-strong)}
+  .err{color:var(--danger);font-size:.85rem;font-weight:600;min-height:1.2em;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>FD Calculator</h1>
+    <p class="lede">Fixed Deposit / Compound Interest calculator. Enter your deposit amount, interest rate and time period — see the <strong>maturity value</strong>, <strong>total interest earned</strong> and how your money grows year by year.</p>
+    <span class="demand-note"><span class="dot"></span>One of India's most-searched money tools — about 673,000 searches a month for FD calculators in India.</span>
+  </header>
+
+  <div class="layout">
+    <!-- ============ INPUTS ============ -->
+    <section class="card" aria-label="FD inputs">
+      <div class="field">
+        <div class="field-head">
+          <label class="flabel" for="principal">Deposit amount (Principal)</label>
+        </div>
+        <div class="money-input">
+          <span class="sym" aria-hidden="true">₹</span>
+          <input id="principal" type="number" inputmode="numeric" min="500" max="100000000" step="500" value="100000" />
+        </div>
+        <input id="principalRange" type="range" min="5000" max="1000000" step="5000" value="100000" aria-label="Deposit amount slider" />
+        <div class="range-ends"><span>₹5,000</span><span>₹10,00,000</span></div>
+        <div class="err" id="principalErr" role="alert"></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label class="flabel" for="rate">Interest rate (per year)</label>
+          <span class="hint">Most banks: 3% – 7.5%</span>
+        </div>
+        <div class="num-row">
+          <div class="mini">
+            <input id="rate" type="number" inputmode="decimal" min="0.1" max="20" step="0.05" value="7" aria-label="Interest rate percent per year" />
+          </div>
+          <div class="mini" style="display:flex;align-items:flex-end">
+            <span style="font-weight:700;padding-bottom:10px">% p.a.</span>
+          </div>
+        </div>
+        <input id="rateRange" type="range" min="1" max="15" step="0.1" value="7" aria-label="Interest rate slider" />
+        <div class="range-ends"><span>1%</span><span>15%</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label class="flabel">Time period (Tenure)</label>
+        </div>
+        <div class="num-row">
+          <div class="mini">
+            <label for="years">Years</label>
+            <input id="years" type="number" inputmode="numeric" min="0" max="30" step="1" value="5" />
+          </div>
+          <div class="mini">
+            <label for="months">Extra months</label>
+            <input id="months" type="number" inputmode="numeric" min="0" max="11" step="1" value="0" />
+          </div>
+        </div>
+        <input id="tenureRange" type="range" min="1" max="10" step="1" value="5" aria-label="Tenure in years slider" />
+        <div class="range-ends"><span>1 year</span><span>10 years</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label class="flabel" id="freqLabel">Compounding frequency</label>
+        </div>
+        <div class="seg" role="group" aria-labelledby="freqLabel" id="freqSeg">
+          <button type="button" data-n="12">Monthly</button>
+          <button type="button" data-n="4" aria-pressed="true">Quarterly</button>
+          <button type="button" data-n="2">Half-yearly</button>
+          <button type="button" data-n="1">Yearly</button>
+        </div>
+        <p class="hint" style="margin-top:6px">Indian banks compound FD interest <strong>quarterly</strong> by default.</p>
+      </div>
+
+      <div class="field">
+        <div class="switch-row">
+          <div>
+            <div class="t">Senior citizen</div>
+            <div class="d">Adds +0.50% extra rate, as most banks offer</div>
+          </div>
+          <span class="switch">
+            <input type="checkbox" id="senior" aria-label="Senior citizen, add 0.5 percent extra rate" />
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RESULTS ============ -->
+    <div class="col-results">
+      <section class="card result-hero" aria-label="FD result" aria-live="polite">
+        <div class="rlabel">Maturity value</div>
+        <div class="maturity" id="maturity">₹1,41,478</div>
+        <div class="maturity-sub" id="maturitySub">After 5 years at 7% p.a., compounded quarterly</div>
+
+        <div class="stats">
+          <div class="stat"><div class="k">You deposit</div><div class="v" id="statPrincipal">₹1,00,000</div></div>
+          <div class="stat"><div class="k">Interest earned</div><div class="v green" id="statInterest">₹41,478</div></div>
+          <div class="stat"><div class="k">Effective rate</div><div class="v" id="statEff">7.00%</div></div>
+          <div class="stat"><div class="k">Total growth</div><div class="v" id="statGrowth">+41.5%</div></div>
+        </div>
+
+        <div class="split">
+          <div class="donut" id="donut" role="img" aria-label="Share of deposit versus interest in the maturity value">
+            <div class="donut-hole"><span class="a">Interest</span><span class="b" id="donutPct">29.3%</span></div>
+          </div>
+          <div class="legend">
+            <div class="row"><span class="sw sw-p"></span>Your deposit<span class="amt" id="legPrincipal">₹1,00,000</span></div>
+            <div class="row"><span class="sw sw-i"></span>Interest earned<span class="amt" id="legInterest">₹41,478</span></div>
+            <div class="row" style="border-top:1px solid var(--line);margin-top:4px;padding-top:9px"><span style="font-weight:700">Maturity value</span><span class="amt" id="legTotal">₹1,41,478</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Year by year growth">
+        <h2 style="font-size:1.2rem">How your FD grows, year by year</h2>
+        <div class="bars" id="bars" aria-hidden="true"></div>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Year</th><th>Balance at start</th><th>Interest this year</th><th>Balance at end</th></tr></thead>
+          <tbody id="yearRows"></tbody>
+        </table>
+        </div>
+        <p class="table-note" id="tableNote"></p>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ CONTENT ============ -->
+  <div class="content">
+    <h2>How FD interest is calculated</h2>
+    <p>A Fixed Deposit earns <strong>compound interest</strong> — interest is added to your deposit every compounding period, and the next period's interest is calculated on the bigger amount. That is why longer FDs grow faster than simple interest.</p>
+    <div class="formula">Maturity = P × (1 + r ÷ n)<sup>n × t</sup></div>
+    <ul class="tight">
+      <li><strong>P</strong> — your deposit amount (principal)</li>
+      <li><strong>r</strong> — annual interest rate (7% = 0.07)</li>
+      <li><strong>n</strong> — compounding periods per year (quarterly = 4, the Indian bank standard)</li>
+      <li><strong>t</strong> — time in years</li>
+    </ul>
+    <p><strong>Worked example:</strong> ₹1,00,000 at 7% p.a. for 5 years, compounded quarterly → maturity value <strong>₹1,41,478</strong>, interest earned <strong>₹41,478</strong>. With yearly compounding the same FD would give ₹1,40,255 — quarterly compounding earns about ₹1,223 more. Try it above by switching the frequency.</p>
+
+    <h2 style="margin-top:26px">Good to know before you book an FD</h2>
+    <ul class="tight">
+      <li><strong>Senior citizens</strong> usually get +0.25% to +0.50% extra. Use the toggle above to see the difference.</li>
+      <li><strong>TDS:</strong> if your total FD interest from one bank crosses ₹50,000 in a financial year (₹1,00,000 for senior citizens), the bank deducts 10% TDS. The maturity shown here is <em>before</em> tax.</li>
+      <li><strong>Premature withdrawal</strong> usually costs a penalty of about 0.5%–1% on the rate, so breaking an FD early gives less than shown here.</li>
+      <li><strong>DICGC insurance:</strong> bank deposits are insured up to ₹5 lakh per depositor per bank, including interest.</li>
+      <li>Rates change often — always confirm the current rate on your bank's official page before booking. This calculator does not fetch live bank rates.</li>
+    </ul>
+
+    <h2 style="margin-top:26px">Frequently asked questions</h2>
+    <details>
+      <summary>What is the difference between FD interest and compound interest?</summary>
+      <div class="body">They are the same thing in a normal bank FD. Your interest is compounded — added back to the deposit every quarter in India — so you earn interest on interest. This page works as both an FD calculator and a general compound interest calculator: set the frequency to yearly for the classic textbook version.</div>
+    </details>
+    <details>
+      <summary>Which compounding frequency should I choose?</summary>
+      <div class="body">Quarterly. Almost all Indian banks and NBFCs compound FD interest every 3 months. Monthly compounding is offered by a few NBFCs and post-office schemes differ (KVP/NSC compound yearly). More frequent compounding always gives a slightly higher maturity value.</div>
+    </details>
+    <details>
+      <summary>Is FD interest taxable?</summary>
+      <div class="body">Yes. FD interest is added to your income and taxed at your slab rate. Banks deduct 10% TDS once interest from that bank crosses ₹50,000 in a year (₹1,00,000 for senior citizens). If your total income is below the taxable limit, you can submit Form 15G / 15H to avoid TDS. This is general information, not tax advice.</div>
+    </details>
+    <details>
+      <summary>What is a good FD rate in India?</summary>
+      <div class="body">It changes with RBI policy. Large banks have recently offered roughly 6%–7.5% p.a. for general customers on 1–5 year deposits, with small finance banks sometimes higher. Because rates change, this calculator lets you type any rate instead of showing a fixed "today's rate" that may be stale.</div>
+    </details>
+
+    <div class="disclaimer">
+      <strong>Disclaimer:</strong> This is an estimate tool for planning, not financial advice. Actual maturity value depends on your bank's exact day-count method, rate on the booking date, TDS and any penalty. Figures are shown before tax.
+    </div>
+
+    <p class="src">Demand data: FD calculator searches in India ≈ 673,000/month and compound interest ≈ 450,000/month — third-party keyword estimates (EasyPro India table; Cleartax keyword table), read 25 Nov 2026. Different tools measure search volume differently, so treat these as estimates, not official Google figures.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var principalEl=$("principal"), principalRange=$("principalRange"),
+      rateEl=$("rate"), rateRange=$("rateRange"),
+      yearsEl=$("years"), monthsEl=$("months"), tenureRange=$("tenureRange"),
+      seniorEl=$("senior"), freqSeg=$("freqSeg"), principalErr=$("principalErr");
+  var freqN = 4;
+
+  var fmt = new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0});
+  function inr(v){ return fmt.format(Math.round(v)); }
+  function clamp(v,min,max){ return Math.min(max,Math.max(min,v)); }
+  function num(el, fallback){ var v=parseFloat(el.value); return isFinite(v)?v:fallback; }
+
+  freqSeg.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    var btns = freqSeg.querySelectorAll("button");
+    for(var i=0;i<btns.length;i++) btns[i].setAttribute("aria-pressed","false");
+    b.setAttribute("aria-pressed","true");
+    freqN = parseInt(b.getAttribute("data-n"),10);
+    calc();
+  });
+
+  function syncFromRange(){
+    principalEl.value = principalRange.value;
+    calc();
+  }
+  principalRange.addEventListener("input", syncFromRange);
+  principalEl.addEventListener("input", function(){
+    var v = num(principalEl,0);
+    if(v>=5000 && v<=1000000) principalRange.value = v;
+    calc();
+  });
+  rateRange.addEventListener("input", function(){ rateEl.value = rateRange.value; calc(); });
+  rateEl.addEventListener("input", function(){
+    var v = num(rateEl,0);
+    if(v>=1 && v<=15) rateRange.value = v;
+    calc();
+  });
+  tenureRange.addEventListener("input", function(){ yearsEl.value = tenureRange.value; monthsEl.value = 0; calc(); });
+  yearsEl.addEventListener("input", function(){
+    var v = num(yearsEl,0);
+    if(v>=1 && v<=10 && num(monthsEl,0)===0) tenureRange.value = v;
+    calc();
+  });
+  monthsEl.addEventListener("input", calc);
+  seniorEl.addEventListener("change", calc);
+
+  var freqName = {1:"yearly",2:"half-yearly",4:"quarterly",12:"monthly"};
+
+  function calc(){
+    var P = num(principalEl, 0);
+    var baseRate = num(rateEl, 0);
+    var senior = seniorEl.checked;
+    var rate = baseRate + (senior ? 0.5 : 0);
+    var yrs = clamp(num(yearsEl,0), 0, 30);
+    var mos = clamp(num(monthsEl,0), 0, 11);
+    var t = yrs + mos/12;
+
+    principalErr.textContent = "";
+    if(!(P > 0)){ principalErr.textContent = "Enter a deposit amount above ₹0 to see the result."; }
+    if(t <= 0){ principalErr.textContent = "Enter a time period of at least 1 month."; }
+    if(!(P > 0) || t <= 0 || !(rate > 0)) return;
+
+    var r = rate/100, n = freqN;
+    var maturity = P * Math.pow(1 + r/n, n*t);
+    var interest = maturity - P;
+    var effAnnual = (Math.pow(1 + r/n, n) - 1) * 100;
+    var growthPct = (interest / P) * 100;
+    var intShare = (interest / maturity) * 100;
+
+    var tenureText = (yrs>0 ? yrs + (yrs===1?" year":" years") : "") +
+                     (yrs>0 && mos>0 ? " " : "") +
+                     (mos>0 ? mos + (mos===1?" month":" months") : "");
+    $("maturity").textContent = inr(maturity);
+    $("maturitySub").textContent = "After " + tenureText + " at " + rate.toFixed(2) + "% p.a." +
+      (senior ? " (includes +0.50% senior citizen rate)" : "") +
+      ", compounded " + freqName[n];
+    $("statPrincipal").textContent = inr(P);
+    $("statInterest").textContent = inr(interest);
+    $("statEff").textContent = effAnnual.toFixed(2) + "%";
+    $("statGrowth").textContent = "+" + growthPct.toFixed(1) + "%";
+    $("legPrincipal").textContent = inr(P);
+    $("legInterest").textContent = inr(interest);
+    $("legTotal").textContent = inr(maturity);
+    $("donutPct").textContent = intShare.toFixed(1) + "%";
+    var deg = (intShare/100)*360;
+    $("donut").style.background = "conic-gradient(var(--gold) 0deg " + deg + "deg, var(--accent) " + deg + "deg 360deg)";
+    $("donut").setAttribute("aria-label",
+      "Of the maturity value " + inr(maturity) + ", interest is " + inr(interest) +
+      " (" + intShare.toFixed(1) + " percent) and your deposit is " + inr(P));
+
+    // Year-by-year table + bars (full years; final partial year if months > 0)
+    var rows = "", bars = "";
+    var steps = Math.ceil(t);
+    var prev = P, maxBal = maturity;
+    var balances = [];
+    for(var y=1; y<=steps; y++){
+      var tt = Math.min(y, t);
+      var bal = P * Math.pow(1 + r/n, n*tt);
+      balances.push(bal);
+      var label = (y === steps && mos>0 && yrs>0) ? ("Year " + yrs + " + " + mos + " mo") :
+                  (y === steps && mos>0 && yrs===0) ? (mos + " months") : ("Year " + y);
+      rows += "<tr><td>" + label + "</td><td>" + inr(prev) + "</td><td class='gain'>+" +
+              inr(bal - prev) + "</td><td><strong>" + inr(bal) + "</strong></td></tr>";
+      prev = bal;
+    }
+    for(var b=0; b<balances.length; b++){
+      var h = Math.max(3, Math.round((balances[b]/maxBal)*110));
+      bars += "<div class='bar-col'><div class='bar' style='height:" + h + "px'></div><div class='yr'>" +
+              (b+1===balances.length && mos>0 ? "Final" : "Yr " + (b+1)) + "</div></div>";
+    }
+    $("yearRows").innerHTML = rows;
+    $("bars").innerHTML = bars;
+    $("bars").style.display = balances.length > 14 ? "none" : "flex";
+    $("tableNote").textContent = "Balance grows by compounding " + freqName[n] +
+      ". Interest is credited to the deposit each period, so each year's interest is bigger than the last.";
+  }
+
+  calc();
+})();
+</script>
+<!-- Gmail signup — Good Morning Kids email list (email-link verified) -->
+<section id="gmk-email-signup" style="max-width:640px;margin:28px auto 0;padding:20px 16px;text-align:center;border-top:2px dashed #f0c040;">
+<h3 style="margin:0 0 6px;font-size:18px;">Apna Gmail daalo — verify karo, naye free tools aur updates ki khabar pao</h3>
+<p style="margin:0 0 12px;color:#666;font-size:14px;">Hum aapke Gmail par ek verification link bhejenge. Link par click karte hi aapka email save ho jayega. Koi spam nahi.</p>
+<form id="gmkEmailForm" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+<input id="gmkEmailInput" type="email" required placeholder="aapka@gmail.com" style="flex:1;min-width:220px;max-width:320px;padding:10px 12px;font-size:15px;border:1px solid #ccc;border-radius:8px;" />
+<button type="submit" style="padding:10px 18px;font-size:15px;background:#f59e0b;color:#fff;border:none;border-radius:8px;cursor:pointer;">Verification Link Bhejo</button>
+</form>
+<p id="gmkEmailMsg" style="margin:10px 0 0;font-size:14px;min-height:20px;"></p>
+</section>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+var TOOL_NAME = "fd-calculator";
+var TOOL_URL = "https://abcd842323-spec.github.io/fd-calculator/";
+var form = document.getElementById("gmkEmailForm");
+var input = document.getElementById("gmkEmailInput");
+var msg = document.getElementById("gmkEmailMsg");
+var fbDb = null;
+function show(color, text){ msg.style.color = color; msg.textContent = text; }
+function initFb(){
+if (typeof firebase === "undefined") return false;
+if (!firebase.apps || !firebase.apps.length) {
+firebase.initializeApp({apiKey:"AIzaSyBwPT-AfPvxH3AbEJ8IMPDVFwieZfvv-yg",authDomain:"good-morning-kids-17b08.firebaseapp.com",projectId:"good-morning-kids-17b08",storageBucket:"good-morning-kids-17b08.firebasestorage.app",messagingSenderId:"805083378699",appId:"1:805083378699:web:a904d43f2cd2933aedc30e"});
+}
+fbDb = firebase.firestore();
+return true;
+}
+function handleEmailLink(){
+if (typeof firebase === "undefined") return;
+if (!firebase.auth().isSignInWithEmailLink(window.location.href)) return;
+var email = window.localStorage.getItem("gmkEmailForSignIn");
+if (!email) {
+email = window.prompt("Verification ke liye apna Gmail dobara daalo:");
+if (!email) return;
+}
+if (!initFb()) { show("#c00", "Verify nahi ho paya — internet check karke dobara try karo."); return; }
+firebase.auth().signInWithEmailLink(email, window.location.href).then(function(){
+window.localStorage.removeItem("gmkEmailForSignIn");
+return fbDb.collection("toolEmails").add({email: email.trim().toLowerCase(), tool: TOOL_NAME, verified: true, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+}).then(function(){
+show("green", "Gmail verify ho gaya, dhanyavaad! \u2713");
+if (form) form.querySelector("button").disabled = true;
+}).catch(function(){
+show("#c00", "Verification link kaam nahi kar raha — naya link mangne ke liye dobara Gmail daalo.");
+});
+}
+form.addEventListener("submit", function(e){
+e.preventDefault();
+var email = input.value.trim().toLowerCase();
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { show("#c00", "Sahi Gmail daalo — jaise aapka@gmail.com"); return; }
+show("#666", "Verification link bhej rahe hain…");
+if (!initFb()) { show("#c00", "Abhi link nahi bhej paye — internet check karke dobara try karo."); return; }
+var actionCodeSettings = { url: TOOL_URL, handleCodeInApp: true };
+firebase.auth().sendSignInLinkToEmail(email, actionCodeSettings).then(function(){
+window.localStorage.setItem("gmkEmailForSignIn", email);
+show("green", "Verification link bhej diya! Apne Gmail me link kholo aur verify karo — tabhi aapka email save hoga.");
+form.querySelector("button").disabled = true;
+}).catch(function(){
+show("#c00", "Link nahi bhej paye — dobara try karo.");
+});
+});
+if (document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded", handleEmailLink);
+} else {
+handleEmailLink();
+}
+})();
+</script>
+
+
+<div style="text-align:center;padding:18px 12px 28px;color:#666;font-size:14px;">By Mahesh Kumar</div>
+
+<!-- Adsterra ads (GitHub Pages site 6231775) -->
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/f2aab14137246b166ffab0c2f48eb225"></script>
+<div id="container-f2aab14137246b166ffab0c2f48eb225"></div>
+<script data-cfasync="false" src="https://bauval.org/14/b26c99f8ab4002c619dc2e982f8e61aa"></script>
+</body>
+</html>
